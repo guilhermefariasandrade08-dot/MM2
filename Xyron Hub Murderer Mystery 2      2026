@@ -1940,7 +1940,7 @@ end)
 -- TELEPORT PARA CIMA DO LOBBY
 --==================================================
 
-local POSICAO_LOBBY = Vector3.new(550.27, 562.75, 40.65)
+local POSICAO_LOBBY = Vector3.new(11.66, 609.57, -87.89)
 
 local function TeleportarParaCimaDoLobby()
 
@@ -1958,6 +1958,10 @@ local function TeleportarParaCimaDoLobby()
         "check"
     )
 end
+
+
+
+
 
 -- =========================================================================
 -- 🗺️ SISTEMA TELEPORT MAPA
@@ -2831,7 +2835,7 @@ local function IrParaLobby()
         return
     end
     
-    HRP.CFrame = CFrame.new(Vector3.new(531.33, 461.22, 37.11))
+    HRP.CFrame = CFrame.new(Vector3.new(13.79, 504.52, -9.80)
     Notify("Teleport", " Teleportado para o lobby", "house")
 end
 
