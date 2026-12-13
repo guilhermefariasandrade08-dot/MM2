@@ -21,6 +21,7 @@ local WindUI = loadstring(game:HttpGet(
 --==================================================
 
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Stats = game:GetService("Stats")
 local RunService = game:GetService("RunService")
 local LogService = game:GetService("LogService")
@@ -892,16 +893,6 @@ LogService.MessageOut:Connect(function(message, messageType)
 end)
 
 
-
-
-
-
-
-
-
-
-
-
 -- =========================================================================
 -- 🌾 SISTEMA DE AUTO FARM DE COINS (Sem Erros de Console)
 -- =========================================================================
@@ -1230,38 +1221,6 @@ task.spawn(function()
 end)
 
 
-
-
-
-
-
-
-
-
-
-
-
-
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 -- 🌾 Interface na Aba Auto Farm
 local FarmSection = Tabs.AutoFarm:Section({ Title = "Coin Auto Farm", Desc = "Coleta automática de moedas.", Box = true, BoxBorder = true, Opened = true })
 
@@ -1306,10 +1265,6 @@ FarmSection:Slider({
 -- PLAYER MOVEMENT SYSTEM (Com Proteção de Equip/Itens + Speed Glitch Unificado)
 -- =========================================================================
 
-local Players = game:GetService("Players")
-local RunService = game:GetService("RunService")
-local LocalPlayer = Players.LocalPlayer
-
 local SpeedEnabled = false
 local JumpEnabled = false
 
@@ -1332,22 +1287,17 @@ local function UpdateMovement()
     local Humanoid = GetHumanoid()
     if not Humanoid then return end
 
-    -- Aplica o Pulo
     Humanoid.UseJumpPower = true
     Humanoid.JumpPower = JumpEnabled and JumpValue or 50
     
-    -- Checa os estados de ar / escalada
     local estaEscalando = (Humanoid:GetState() == Enum.HumanoidStateType.Climbing)
     local estaNoAr = (Humanoid.FloorMaterial == Enum.Material.Air or Humanoid:GetState() == Enum.HumanoidStateType.Freefall)
 
-    -- ✅ Lógica unificada sem conflitos:
     if _G.SpeedNoPulo and estaNoAr and not estaEscalando then
-        -- Se o Speed Glitch estiver ativado e você estiver no ar (e não escalando)
         if Humanoid.WalkSpeed ~= VelocidadeNoPulo then
             Humanoid.WalkSpeed = VelocidadeNoPulo
         end
     else
-        -- Se estiver no chão, aplica o Speed normal ou o padrão (com proteção contra itens)
         local targetSpeed = SpeedEnabled and SpeedValue or VelocidadePadrao
         if Humanoid.WalkSpeed ~= targetSpeed then
             Humanoid.WalkSpeed = targetSpeed
@@ -1355,7 +1305,6 @@ local function UpdateMovement()
     end
 end
 
--- Roda a cada frame unificado para cuidar de tudo (Itens, Speed normal e Speed Glitch)
 RunService.Stepped:Connect(function()
     UpdateMovement()
 end)
@@ -1366,13 +1315,9 @@ LocalPlayer.CharacterAdded:Connect(function()
 end)
 
 
-
 --==================================================
 -- FLY SYSTEM
 --==================================================
-
-local RunService = game:GetService("RunService")
-local UserInputService = game:GetService("UserInputService")
 
 local FlyAtivo = false
 local FlyVelocidade = 16
@@ -1381,7 +1326,7 @@ local bv = nil
 local bg = nil
 local con = nil
 
-local player = game:GetService("Players").LocalPlayer
+local player = LocalPlayer
 
 local controls = require(
     player.PlayerScripts:WaitForChild("PlayerModule")
@@ -1477,11 +1422,10 @@ player.CharacterAdded:Connect(function()
     end
 end)
 
+
 --==================================================
 -- INFINITE JUMP SYSTEM
 --==================================================
-
-local UserInputService = game:GetService("UserInputService")
 
 local InfiniteJumpEnabled = false
 
@@ -1499,15 +1443,12 @@ UserInputService.JumpRequest:Connect(function()
     end
 end)
 
--- 👻 Variável do Noclip
 _G.NoclipAtivo = false
 
--- 🟢 LOOP PRINCIPAL (Adicione esta parte dentro do seu RunService.Stepped)
 RunService.Stepped:Connect(function()
     local Char = player.Character
     if not Char or not Char:FindFirstChild("Humanoid") then return end
 
-    -- ✅ Sistema de Noclip
     if _G.NoclipAtivo then
         for _, parte in ipairs(Char:GetDescendants()) do
             if parte:IsA("BasePart") then
@@ -1517,18 +1458,16 @@ RunService.Stepped:Connect(function()
     end
 end)
 
+
 -- =========================================================================
 -- 🛡️ VARIÁVEIS DE ANTI-FLING E WALK FLING
 -- =========================================================================
 _G.AntiFling = false
 _G.WalkFlingAtivo = false
 
-local FlingPower = 10000 -- Poder da rotação do Walk Fling
+local FlingPower = 10000
 local FlingConnection = nil
 
--- =========================================================================
--- 🛡️ SISTEMA DE ANTI-FLING
--- =========================================================================
 task.spawn(function()
     while true do
         if _G.AntiFling then
@@ -1550,9 +1489,6 @@ task.spawn(function()
     end
 end)
 
--- =========================================================================
--- 🌀 SISTEMA WALK FLING
--- =========================================================================
 local function ToggleWalkFling(state)
     _G.WalkFlingAtivo = state
 
@@ -1583,7 +1519,6 @@ local function ToggleWalkFling(state)
             local oldCFrame = hrp.CFrame
             local vel = hrp.AssemblyLinearVelocity
 
-            -- Aplica velocidade angular extrema para dar Fling
             hrp.CFrame = oldCFrame * CFrame.Angles(0, math.rad(math.random(1, 360)), 0)
             hrp.AssemblyAngularVelocity = Vector3.new(0, FlingPower, 0)
 
@@ -1600,7 +1535,6 @@ local function ToggleWalkFling(state)
     end)
 end
 
--- Mantém o Walk Fling ativo ao renascer
 LocalPlayer.CharacterAdded:Connect(function()
     if _G.WalkFlingAtivo then
         task.wait(1.5)
@@ -1609,70 +1543,13 @@ LocalPlayer.CharacterAdded:Connect(function()
 end)
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 --==================================================
 -- SISTEMA DE TELEPORT PARA JOGADOR
--- COLOQUE NA PARTE DE SISTEMAS
 --==================================================
-
-local Players = game:GetService("Players")
-local RunService = game:GetService("RunService")
 
 local SelectedPlayer = nil
 local FollowingPlayer = false
 local FollowConnection = nil
-
---==================================================
--- ATUALIZAR JOGADORES
---==================================================
 
 local function GetPlayerList()
     local List = {}
@@ -1686,10 +1563,6 @@ local function GetPlayerList()
     table.sort(List)
     return List
 end
-
---==================================================
--- FUNÇÃO DE TELEPORT
---==================================================
 
 local function TeleportarParaJogador()
     if not SelectedPlayer or not SelectedPlayer.Parent then
@@ -1712,10 +1585,6 @@ local function TeleportarParaJogador()
 
     Notify("Teleport", "Teleport realizado!", "check")
 end
-
---==================================================
--- FUNÇÃO DE SEGUIR JOGADOR
---==================================================
 
 local function SeguirJogador(Value)
     FollowingPlayer = Value
@@ -1755,10 +1624,6 @@ local function SeguirJogador(Value)
     end)
 end
 
---==================================================
--- ATUALIZAÇÃO AUTOMÁTICA DA LISTA
---==================================================
-
 local PlayerDropdown
 
 local function RefreshPlayers()
@@ -1789,22 +1654,16 @@ Players.PlayerRemoving:Connect(function(Player)
     RefreshPlayers()
 end)
 
+
 --==================================================
 -- TELEPORT POR CARGO | SISTEMA COMPLETO
 --==================================================
-
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local Players = game:GetService("Players")
 
 local DadosCargos = {}
 local UltimaChecagemCargo = 0
 local AtualizandoCargos = false
 
 local RoleButtons = {}
-
---==================================================
--- IDENTIFICAR CARGOS
---==================================================
 
 local function PegarCargos()
     if AtualizandoCargos then return end
@@ -1830,10 +1689,6 @@ local function PegarCargos()
     end)
 end
 
---==================================================
--- VERIFICAR SE JOGADOR ESTÁ VIVO
---==================================================
-
 local function JogadorEstaVivo(Jogador, Info)
     if not Jogador or not Jogador.Parent then
         return false
@@ -1850,10 +1705,6 @@ local function JogadorEstaVivo(Jogador, Info)
     return Humanoid ~= nil and Humanoid.Health > 0 and Root ~= nil
 end
 
---==================================================
--- ENCONTRAR JOGADOR PELO CARGO
---==================================================
-
 local function EncontrarJogadorCargo(Cargo)
     for _, Jogador in ipairs(Players:GetPlayers()) do
         if Jogador ~= LocalPlayer then
@@ -1869,10 +1720,6 @@ local function EncontrarJogadorCargo(Cargo)
 
     return nil
 end
-
---==================================================
--- TELEPORTAR ATÉ O CARGO
---==================================================
 
 local function TeleportarParaCargo(Cargo)
     PegarCargos()
@@ -1900,10 +1747,6 @@ local function TeleportarParaCargo(Cargo)
     Notify("Teleport", "Teleport realizado!", "check")
 end
 
---==================================================
--- ATUALIZAR CADEADOS
---==================================================
-
 local function AtualizarBotoesCargo()
     PegarCargos()
 
@@ -1917,10 +1760,6 @@ local function AtualizarBotoesCargo()
         end
     end
 end
-
---==================================================
--- ATUALIZAÇÃO AUTOMÁTICA
---==================================================
 
 task.spawn(function()
     while task.wait(0.5) do
@@ -1936,21 +1775,22 @@ Players.PlayerAdded:Connect(function()
     task.defer(AtualizarBotoesCargo)
 end)
 
+
 --==================================================
--- TELEPORT PARA CIMA DO LOBBY
+-- TELEPORT LOBBY E CIMA DO LOBBY
 --==================================================
 
-local POSICAO_LOBBY = Vector3.new( )
+local POSICAO_LOBBY = LOBBY_SAFE_POS
+local POSICAO_ACIMA_LOBBY = ACIMA_LOBBY_POS
 
 local function TeleportarParaCimaDoLobby()
-
     local Character = LocalPlayer.Character
     if not Character then return end
 
     local HumanoidRootPart = Character:FindFirstChild("HumanoidRootPart")
     if not HumanoidRootPart then return end
 
-    HumanoidRootPart.CFrame = CFrame.new(POSICAO_LOBBY)
+    HumanoidRootPart.CFrame = CFrame.new(POSICAO_ACIMA_LOBBY)
 
     Notify(
         "Teleport Lobby",
@@ -1960,67 +1800,38 @@ local function TeleportarParaCimaDoLobby()
 end
 
 
-
-
-
 -- =========================================================================
 -- 🗺️ SISTEMA TELEPORT MAPA
 -- =========================================================================
 
--- Tabela com as posições que você me mandou
 local MAP_SAFE_POSITIONS = {
-
     ["Spaceship"]        = Vector3.new(-80.54, 270.30, 9101.09),
-
     ["Mineshaft"]        = Vector3.new(-49.44, 301.91, 8900.25),
-
     ["Mansion2"]         = Vector3.new(75.37, 277.62, 8987.54),
-
     ["Hotel2014"]        = Vector3.new(414.55, 7.59, 722.01),
-
     ["Factory"]          = Vector3.new(-62.90, 291.94, 8961.11),
-
     ["House2"]           = Vector3.new(40.27, 264.20, 9057.93),
-
     ["MilBase"]          = Vector3.new(-22.30, 242.23, 9109.38),
-
-    ["BioLab"]           = Vector3.new(552.83, 283.26, 9677.74),
-
+    ["BioLab"]           = Vector3.new(22.58, 284.12, 8921.93),
     ["Hospital2014"]     = Vector3.new(458.15, 7.59, 436.82),
-
     ["PoliceStation"]    = Vector3.new(11.45, 288.95, 8928.50),
-
     ["ResearchFacility"] = Vector3.new(-73.92, 287.35, 8922.85),
-
     ["Office3"]          = Vector3.new(550.27, 562.75, 40.65),
-
     ["Office2014"]       = Vector3.new(558.72, 3.90, 626.95),
-
     ["Bank2"]            = Vector3.new(-0.57, 311.13, 9022.47),
-
     ["Workplace"]        = Vector3.new(-58.88, 291.47, 9055.98),
 }
 
---==================================================
--- DETECTAR MAPA ATUAL
--- SISTEMA DO WALK NYX HUB
---==================================================
-
 local function ObterMapaAtual()
-
-    -- Procura os mapas cadastrados no Workspace
     for MapName in pairs(MAP_SAFE_POSITIONS) do
         if workspace:FindFirstChild(MapName, true) then
             return MapName
         end
     end
 
-    -- Checagem alternativa pelo CoinContainer
     local CoinContainer = workspace:FindFirstChild("CoinContainer", true)
-
     if CoinContainer then
         local ParentFolder = CoinContainer.Parent
-
         if ParentFolder and ParentFolder ~= workspace then
             if MAP_SAFE_POSITIONS[ParentFolder.Name] then
                 return ParentFolder.Name
@@ -2031,84 +1842,48 @@ local function ObterMapaAtual()
     return nil
 end
 
---==================================================
--- TELEPORTAR PARA O SPAWN DO MAPA
---==================================================
-
 local function TeleportarParaSpawnDoMapa()
-
     local MapaAtual = ObterMapaAtual()
 
     if not MapaAtual then
-        Notify(
-            "Teleport Mapa",
-            "Nenhum mapa conhecido foi detectado!",
-            "alert-circle"
-        )
+        Notify("Teleport Mapa", "Nenhum mapa conhecido foi detectado!", "alert-circle")
         return
     end
 
     local Posicao = MAP_SAFE_POSITIONS[MapaAtual]
-
     if not Posicao then
-        Notify(
-            "Teleport Mapa",
-            "Mapa não cadastrado!",
-            "alert-circle"
-        )
+        Notify("Teleport Mapa", "Mapa não cadastrado!", "alert-circle")
         return
     end
 
     local Char = LocalPlayer.Character
-
     if not Char then
-        Notify(
-            "Teleport Mapa",
-            "Personagem não carregado!",
-            "alert-circle"
-        )
+        Notify("Teleport Mapa", "Personagem não carregado!", "alert-circle")
         return
     end
 
     local HRP = Char:FindFirstChild("HumanoidRootPart")
-
     if not HRP then
-        Notify(
-            "Teleport Mapa",
-            "HumanoidRootPart não encontrado!",
-            "alert-circle"
-        )
+        Notify("Teleport Mapa", "HumanoidRootPart não encontrado!", "alert-circle")
         return
     end
 
     HRP.CFrame = CFrame.new(Posicao)
 
-    Notify(
-        "Teleport Mapa",
-        "Mapa detectado: " .. MapaAtual,
-        "check"
-    )
+    Notify("Teleport Mapa", "Mapa detectado: " .. MapaAtual, "check")
 end
 
---==================================================
--- TELEPORT PARA PLATAFORMA
---==================================================
-
 local Plataforma = nil
-
 local POSICAO_PLATAFORMA = Vector3.new(27399.39, 239153.03, 209485.08)
 
 local function TeleportarParaPlataforma()
-
     local Character = LocalPlayer.Character
     if not Character then return end
 
     local HumanoidRootPart = Character:FindFirstChild("HumanoidRootPart")
     if not HumanoidRootPart then return end
 
-    -- Criar plataforma
     if not Plataforma or not Plataforma.Parent then
-
         Plataforma = Instance.new("Part")
         Plataforma.Name = "XyronHub_Plataforma"
         Plataforma.Size = Vector3.new(30, 1, 30)
@@ -2127,16 +1902,11 @@ local function TeleportarParaPlataforma()
         Borda.Parent = Plataforma
     end
 
-    -- Teleportar para cima da plataforma
     HumanoidRootPart.CFrame = CFrame.new(
         POSICAO_PLATAFORMA + Vector3.new(0, 4, 0)
     )
 
-    Notify(
-        "Teleport Plataforma",
-        "Teleportado para a plataforma!",
-        "check"
-    )
+    Notify("Teleport Plataforma", "Teleportado para a plataforma!", "check")
 end
 
 
@@ -2276,11 +2046,11 @@ local function StopFling()
     Notify("Fling", "Stopped!", "check")
 end
 
+
 -- =========================================================================
 -- 🌪️ FLING BY ROLE — SISTEMA COMPLETO
 -- =========================================================================
 
--- ========== FUNÇÕES DE CARGO ==========
 local UltimaChecagemCargoFling = 0
 local DadosCargosFling = {}
 
@@ -2288,7 +2058,7 @@ local function PegarCargosFling()
     if tick() - UltimaChecagemCargoFling < 2 then return end
     UltimaChecagemCargoFling = tick()
     task.spawn(function()
-        local R = game:GetService("ReplicatedStorage"):FindFirstChild("GetPlayerData", true)
+        local R = ReplicatedStorage:FindFirstChild("GetPlayerData", true)
         if not R then return end
         local ok, d = pcall(function() return R:InvokeServer() end)
         if ok and d then DadosCargosFling = d end
@@ -2322,13 +2092,11 @@ local function GetPlayerPorCargoFling(Role)
     return nil
 end
 
--- ========== VARIÁVEIS ==========
 local FlingPorCargo_Ativo = false
 local FlingPorCargo_CargoAlvo = nil
 local FlingPorCargo_SalvoPosicao = nil
 getgenv().FlingPorCargo_FPDH = workspace.FallenPartsDestroyHeight
 
--- ========== SISTEMA KILASIK ==========
 local function SkidFlingPorCargo(TargetPlayer)
     local Character = LocalPlayer.Character
     local Humanoid = Character and Character:FindFirstChildOfClass("Humanoid")
@@ -2403,7 +2171,6 @@ local function SkidFlingPorCargo(TargetPlayer)
     end
 end
 
--- ========== VOLTAR À POSIÇÃO ORIGINAL ==========
 local function VoltarParaPosicaoOriginal()
     local Character = LocalPlayer.Character
     local Humanoid = Character and Character:FindFirstChildOfClass("Humanoid")
@@ -2426,7 +2193,6 @@ local function VoltarParaPosicaoOriginal()
     FlingPorCargo_SalvoPosicao = nil
 end
 
--- ========== LOOP PRINCIPAL ==========
 task.spawn(function()
     while true do
         task.wait(0.4)
@@ -2442,62 +2208,9 @@ task.spawn(function()
 end)
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
- 
 --==================================================
 -- 17. ABAS DE SISTEMAS
 --==================================================
-
--- MURDERER
--- COLOQUE AQUI OS SISTEMAS E CONTROLES DA ABA MURDERER
-
-
--- SHERIFF
--- COLOQUE AQUI OS SISTEMAS E CONTROLES DA ABA SHERIFF
-
-
--- ESP
--- COLOQUE AQUI OS SISTEMAS E CONTROLES DA ABA ESP
-
-
-
-
 
 --==================================================
 -- PLAYER | MOVEMENT
@@ -2511,8 +2224,6 @@ local MovementSection= Tabs.Player:Section({
     Opened = true,
 })
 
-
--- SPEED
 MovementSection:Toggle({
     Title = "Speed",
     Desc = "Ativa ou desativa o aumento de velocidade.",
@@ -2543,7 +2254,6 @@ MovementSection:Slider({
     end
 })
 
--- JUMP POWER
 MovementSection:Toggle({
     Title = "Jump Power",
     Desc = "Ativa ou desativa o aumento do salto.",
@@ -2611,10 +2321,6 @@ ExtrasSection:Slider({
     end
 })
 
--- =========================================================================
--- 🎛️ INTERFACE LOCAL PLAYER | VELOCIDADE NO AR
--- =========================================================================
-
 ExtrasSection:Toggle({
     Title = "Speed Glitch",
     Desc = "Muda a velocidade enquanto você estiver pulando/no ar.",
@@ -2626,7 +2332,6 @@ ExtrasSection:Toggle({
             Notify("LocalPlayer", "Velocidade no ar ativada!", "check")
         else
             Notify("LocalPlayer", "Velocidade no ar desativada!", "info")
-            -- Reseta para a velocidade padrão ao desativar
             local Char = player.Character
             if Char and Char:FindFirstChild("Humanoid") then
                 Char.Humanoid.WalkSpeed = VelocidadePadrao
@@ -2674,8 +2379,6 @@ ExtrasSection:Toggle({
             Notify("LocalPlayer", "Noclip ativado!", "check")
         else
             Notify("LocalPlayer", "Noclip desativado!", "info")
-            
-            -- Ao desativar, reativa a colisão padrão do personagem
             local Char = player.Character
             if Char then
                 for _, parte in ipairs(Char:GetDescendants()) do
@@ -2719,9 +2422,6 @@ ExtrasSection:Toggle({
 })
 
 
-
-
-
 -- =========================================================================
 -- 🚀 ABA TELEPORT 
 -- =========================================================================
@@ -2733,7 +2433,6 @@ local PlayerTeleport = Tabs.Teleport:Section({
     BoxBorder = true,
     Opened = true,
 })
-
 
 PlayerDropdown = PlayerTeleport:Dropdown({
     Title = "Select Player",
@@ -2812,7 +2511,6 @@ RoleButtons.Hero = RoleTeleport:Button({
     end
 })
 
--- Seção dentro da aba Teleport
 local TeleportLobbySection = Tabs.Teleport:Section({
     Title = "Quick teleports",
     Desc = "Teleporte para lugares salvos.",
@@ -2821,7 +2519,6 @@ local TeleportLobbySection = Tabs.Teleport:Section({
     Opened = true,
 })
 
--- Função de teleporte para Lobby
 local function IrParaLobby()
     local Char = LocalPlayer.Character
     if not Char then
@@ -2835,11 +2532,10 @@ local function IrParaLobby()
         return
     end
     
-    HRP.CFrame = CFrame.new(Vector3.new( )
-    Notify("Teleport", " Teleportado para o lobby", "house")
+    HRP.CFrame = CFrame.new(POSICAO_LOBBY)
+    Notify("Teleport", "Teleportado para o lobby", "house")
 end
 
--- Botão
 TeleportLobbySection:Button({
     Title = "Teleport to Lobby",
     Desc = "Teleporta seu personagem para o spawn do Lobby",
@@ -2876,15 +2572,6 @@ TeleportLobbySection:Button({
 })
 
 
-
-
-
-
-
-
-
-
-
 -- =========================================================================
 -- 🌀 FLING TAB — Simple: Lista + 2 Botões
 -- =========================================================================
@@ -2897,7 +2584,6 @@ local FlingSection = Tabs.Fling:Section({
     Opened = true,
 })
 
--- Lista de jogadores
 local function GetPlayerNames()
     local Names = {}
     for _, Player in ipairs(Players:GetPlayers()) do
@@ -2921,7 +2607,6 @@ local PlayerDropdown = FlingSection:Dropdown({
     end
 })
 
--- 🔥 SÓ 2 BOTÕES
 FlingSection:Button({
     Title = "🟢 START FLING",
     Desc = "Inicia o fling no jogador selecionado.",
@@ -2936,7 +2621,6 @@ FlingSection:Button({
     Callback = StopFling,
 })
 
--- Atualização automática da lista
 Players.PlayerAdded:Connect(function()
     task.wait(0.3)
     PlayerDropdown:Refresh(GetPlayerNames())
@@ -2948,6 +2632,7 @@ Players.PlayerRemoving:Connect(function(Player)
     task.wait(0.3)
     PlayerDropdown:Refresh(GetPlayerNames())
 end)
+
 
 -- =========================================================================
 -- 🌀 FLING BY ROLE — INTERFACE COMPLETA
@@ -2963,7 +2648,6 @@ local FlingRoleSection = Tabs.Fling:Section({
 
 local ToggleAssassinoRole, ToggleSheriffRole, ToggleHeroiRole
 
--- ========== ATUALIZAR ESTADO DOS BOTÕES ==========
 local function AtualizarEstadoDosBotoes()
     local TemAssassino = CargoExisteFling("Murderer")
     local TemSheriff = CargoExisteFling("Sheriff")
@@ -2974,7 +2658,6 @@ local function AtualizarEstadoDosBotoes()
     local VoceEhHeroi = SeuCargoFling("Hero")
     
     if not FlingPorCargo_Ativo then
-        -- ASSASSINO
         if VoceEhAssassino then
             ToggleAssassinoRole:Lock("VOCÊ É ELE")
             ToggleAssassinoRole:SetDesc("Você é o Assassino! Não pode flingar a si mesmo")
@@ -2986,7 +2669,6 @@ local function AtualizarEstadoDosBotoes()
             ToggleAssassinoRole:SetDesc("Assassino não está no jogo")
         end
         
-        -- SHERIFF
         if VoceEhSheriff then
             ToggleSheriffRole:Lock("VOCÊ É ELE")
             ToggleSheriffRole:SetDesc("Você é o Sheriff! Não pode flingar a si mesmo")
@@ -2998,7 +2680,6 @@ local function AtualizarEstadoDosBotoes()
             ToggleSheriffRole:SetDesc("Sheriff não está no jogo")
         end
         
-        -- HERÓI
         if VoceEhHeroi then
             ToggleHeroiRole:Lock("VOCÊ É ELE")
             ToggleHeroiRole:SetDesc("Você é o Herói! Não pode flingar a si mesmo")
@@ -3010,7 +2691,6 @@ local function AtualizarEstadoDosBotoes()
             ToggleHeroiRole:SetDesc("Herói não está no jogo")
         end
     else
-        -- BLOQUEIA OS OUTROS QUANDO UM ESTÁ ATIVO
         if FlingPorCargo_CargoAlvo == "Murderer" then
             ToggleSheriffRole:Lock("OCUPADO")
             ToggleSheriffRole:SetDesc("Desative o Assassino primeiro")
@@ -3030,7 +2710,6 @@ local function AtualizarEstadoDosBotoes()
     end
 end
 
--- ========== TOGGLE: ASSASSINO ==========
 ToggleAssassinoRole = FlingRoleSection:Toggle({
     Title = "🔴 Murderer",
     Desc = "Verificando...",
@@ -3059,7 +2738,6 @@ ToggleAssassinoRole = FlingRoleSection:Toggle({
     end,
 })
 
--- ========== TOGGLE: SHERIFF ==========
 ToggleSheriffRole = FlingRoleSection:Toggle({
     Title = "🔵 Sheriff",
     Desc = "Verificando...",
@@ -3088,7 +2766,6 @@ ToggleSheriffRole = FlingRoleSection:Toggle({
     end,
 })
 
--- ========== TOGGLE: HERÓI ==========
 ToggleHeroiRole = FlingRoleSection:Toggle({
     Title = "🟡 Hero",
     Desc = "Verificando...",
@@ -3117,83 +2794,12 @@ ToggleHeroiRole = FlingRoleSection:Toggle({
     end,
 })
 
--- ========== ATUALIZAÇÃO AUTOMÁTICA ==========
 task.spawn(function()
     while true do
         task.wait(1.2)
         AtualizarEstadoDosBotoes()
     end
 end)
-
-
-
-            
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 --==================================================
@@ -3223,11 +2829,6 @@ local NotificationSettings = Tabs.Settings:Section({
     BoxBorder = true,
     Opened = false,
 })
-
-
---==================================================
--- SETTINGS: APARÊNCIA
---==================================================
 
 Appearance:Slider({
     Title = "Interface Scale",
@@ -3400,11 +3001,6 @@ if SelectedBackground ~= "None" then
 
 end
 
-
---==================================================
--- SETTINGS: BOTÃO FLUTUANTE
---==================================================
-
 local FloatingButtonThemeDropdown = ButtonSettings:Dropdown({
     Title = "Floating Button Theme",
     Desc = "Escolha a cor do degradê da borda.",
@@ -3462,11 +3058,6 @@ ButtonSettings:Slider({
 })
 
 ApplyFloatingButtonStyle()
-
-
---==================================================
--- SETTINGS: NOTIFICAÇÕES
---==================================================
 
 local MasterNotificationToggle = NotificationSettings:Toggle({
     Title = "Enable Notifications",
@@ -3598,4 +3189,3 @@ Notify(
     "Xyron Hub loaded successfully!",
     "check-circle"
 )
-
